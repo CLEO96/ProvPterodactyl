@@ -8,6 +8,8 @@
 # Opciones: SSL=1 (Let's Encrypt)  INSTALL_WINGS=1  TZ_APP=America/Montevideo
 # Detiene el script ante un error, una variable sin definir o un fallo en una tubería
 set -euo pipefail
+# sudo no siempre incluye /usr/local/bin, que es donde queda Composer
+export PATH="$PATH:/usr/local/bin"
 
 # --- Configuración (se puede cambiar al ejecutar) ---
 # Dirección del panel: por defecto, la primera IP del servidor
@@ -42,7 +44,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 VER="${VERSION_ID%%.*}"
 [[ $ID == almalinux && ( $VER == 8 || $VER == 9 ) ]] || die "Solo AlmaLinux 8 o 9."
 # Evita sobrescribir un panel existente
-[[ ! -f $DIR/.env ]] || die "Ya existe un panel en $DIR. No se sobrescribe."
+! grep -qs "^APP_KEY=base64:" "$DIR/.env" || die "Ya existe un panel en $DIR. No se sobrescribe."
 
 # --- Paquetes: EPEL, Remi (PHP 8.3), MariaDB, NGINX, Redis y Composer ---
 log "Repositorios y dependencias"
